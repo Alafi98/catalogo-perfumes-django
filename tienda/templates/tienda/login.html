@@ -1,0 +1,62 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-6">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+        <div class="mb-6 text-center">
+            <h1 class="text-2xl font-bold text-stone-900">Acceso Administrador</h1>
+            <p class="text-sm text-stone-500 mt-1">Inicia sesión para gestionar perfumes, marcas e inventario.</p>
+        </div>
+
+        {% if form.errors %}
+            <div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                Usuario o contraseña incorrectos. Intenta de nuevo.
+            </div>
+        {% endif %}
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label for="id_username" class="block text-sm font-semibold text-stone-800 mb-1.5">
+                    Usuario
+                </label>
+                <input type="text"
+                       name="username"
+                       id="id_username"
+                       autofocus
+                       required
+                       placeholder="Tu usuario"
+                       class="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition">
+            </div>
+
+            <div>
+                <label for="id_password" class="block text-sm font-semibold text-stone-800 mb-1.5">
+                    Contraseña
+                </label>
+                <input type="password"
+                       name="password"
+                       id="id_password"
+                       required
+                       placeholder="••••••••"
+                       class="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition">
+            </div>
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <button type="submit"
+                    class="w-full bg-stone-900 text-white py-3 rounded-xl font-semibold hover:bg-stone-700 transition mt-2">
+                Iniciar sesión
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <a href="{% url 'catalogo' %}" class="text-sm text-stone-500 hover:text-stone-900">
+                ← Volver al catálogo
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

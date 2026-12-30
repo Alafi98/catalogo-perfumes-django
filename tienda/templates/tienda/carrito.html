@@ -1,0 +1,95 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Tu Carrito{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-stone-900 mb-6">Tu Carrito</h1>
+
+{% if items %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <!-- Lista de productos -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-stone-200 divide-y divide-stone-100">
+            {% for item in items %}
+                <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <!-- Miniatura + Datos del producto -->
+                    <div class="flex items-center gap-4">
+                        <a href="{% url 'detalle_perfume' item.perfume.id %}"
+                            class="w-16 h-16 rounded-xl bg-stone-100 border border-stone-200 overflow-hidden flex-shrink-0 block">
+                             {% with primera=item.perfume.imagenes.first %}
+                                 {% if primera %}
+                                      <img src="{{ primera.imagen.url }}"
+                                           alt="{{ item.perfume.nombre }}"
+                                           class="w-full h-full object-cover hover:scale-105 transition">
+                                 {% else %}
+                                     <div class="w-full h-full flex items-center justify-center text-[10px] text-stone-400 text-center px-1">
+                                          Sin foto
+                                     </div>
+                                 {% endif %}
+                            {% endwith %}
+                        </a>
+
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                                {{ item.perfume.marca.nombre }}
+                            </p>
+                            <a href="{% url 'detalle_perfume' item.perfume.id %}"
+                                class="text-base font-bold text-stone-900 hover:underline">
+                                 {{ item.perfume.nombre }}
+                            </a>
+                            <p class="text-sm text-stone-500">${{ item.perfume.precio }} c/u</p>
+                        </div>
+                    </div>
+
+        <!-- Controles de cantidad y subtotal -->
+        <div class="flex items-center justify-between sm:justify-end gap-4">
+            <div class="flex items-center border border-stone-200 rounded-lg overflow-hidden">
+                <a href="{% url 'restar_del_carrito' item.perfume.id %}"
+                   class="px-3 py-1.5 bg-stone-50 hover:bg-stone-200 text-stone-800 font-bold transition">-</a>
+                <span class="px-4 py-1.5 text-sm font-semibold">{{ item.cantidad }}</span>
+                <a href="{% url 'sumar_al_carrito' item.perfume.id %}"
+                   class="px-3 py-1.5 bg-stone-50 hover:bg-stone-200 text-stone-800 font-bold transition">+</a>
+            </div>
+
+            <div class="text-right min-w-[70px]">
+                <p class="font-bold text-stone-900">${{ item.subtotal }}</p>
+                <a href="{% url 'eliminar_del_carrito' item.perfume.id %}"
+                   class="text-xs text-red-600 hover:underline">Eliminar</a>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+        </div>
+
+        <!-- Resumen -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6">
+            <h2 class="text-lg font-bold text-stone-900 mb-4">Resumen del pedido</h2>
+            <div class="flex justify-between text-stone-600 text-sm mb-2">
+                <span>Subtotal</span>
+                <span>${{ total }}</span>
+            </div>
+            <div class="border-t border-stone-100 my-4"></div>
+            <div class="flex justify-between text-lg font-bold text-stone-900 mb-6">
+                <span>Total</span>
+                <span>${{ total }}</span>
+            </div>
+
+            <a href="{% url 'finalizar_compra' %}"
+               class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold transition">
+                Pedir por WhatsApp
+            </a>
+            <a href="{% url 'catalogo' %}"
+               class="block w-full text-center mt-3 text-sm text-stone-500 hover:text-stone-900">
+                Seguir viendo perfumes
+            </a>
+        </div>
+    </div>
+{% else %}
+    <div class="bg-white rounded-2xl border border-stone-200 p-12 text-center">
+        <p class="text-stone-500 mb-4">Tu carrito está vacío.</p>
+        <a href="{% url 'catalogo' %}"
+           class="inline-block bg-stone-900 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-stone-700 transition">
+            Explorar catálogo
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}{{ perfume.marca.nombre }} - {{ perfume.nombre }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalogo' %}" class="inline-flex items-center text-sm text-stone-500 hover:text-stone-900 mb-6">
+    ← Volver al catálogo
+</a>
+
+<div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+    <!-- Galería de imágenes -->
+    <div>
+        {% if imagenes %}
+            <div class="aspect-square bg-stone-100 rounded-xl overflow-hidden border border-stone-200">
+                <img id="imagen-principal"
+                     src="{{ imagenes.0.imagen.url }}"
+                     alt="{{ perfume.nombre }}"
+                     class="w-full h-full object-cover">
+            </div>
+
+            {% if imagenes|length > 1 %}
+                <div class="grid grid-cols-3 gap-3 mt-4">
+                    {% for img in imagenes %}
+                        <button type="button"
+                                onclick="cambiarImagen('{{ img.imagen.url }}')"
+                                class="aspect-square rounded-lg overflow-hidden border border-stone-200 hover:border-stone-900 focus:border-stone-900 transition">
+                            <img src="{{ img.imagen.url }}"
+                                 alt="{{ perfume.nombre }} miniatura"
+                                 class="w-full h-full object-cover">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="aspect-square bg-stone-100 rounded-xl flex items-center justify-center text-stone-400">
+                Sin imagen disponible
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Información del perfume -->
+    <div class="flex flex-col">
+        <p class="text-sm font-semibold uppercase tracking-wider text-stone-400">
+            {{ perfume.marca.nombre }}
+        </p>
+        <h1 class="text-3xl font-bold text-stone-900 mt-1">{{ perfume.nombre }}</h1>
+        <p class="text-3xl font-bold text-stone-900 mt-4">${{ perfume.precio }}</p>
+
+        <div class="mt-6 border-t border-stone-100 pt-6">
+            <h2 class="text-sm font-semibold text-stone-900 mb-2">Descripción</h2>
+            <p class="text-stone-600 leading-relaxed">
+                {{ perfume.descripcion|default:"Sin descripción disponible." }}
+            </p>
+        </div>
+
+        <p class="mt-6 text-sm text-stone-600">
+            Disponibilidad:
+            <span class="font-semibold text-stone-900">
+                {% if perfume.stock > 0 %}{{ perfume.stock }} unidades{% else %}Agotado{% endif %}
+            </span>
+        </p>
+
+        <div class="mt-8">
+            {% if perfume.stock > 0 %}
+                <a href="{% url 'agregar_al_carrito' perfume.id %}"
+                   class="block w-full text-center bg-stone-900 text-white py-3.5 rounded-xl font-semibold hover:bg-stone-700 transition">
+                    Agregar al carrito
+                </a>
+            {% else %}
+                <button disabled class="block w-full text-center bg-stone-200 text-stone-400 py-3.5 rounded-xl font-semibold cursor-not-allowed">
+                    Agotado
+                </button>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <div class="mt-4 pt-4 border-t border-stone-100 flex gap-3">
+                    <a href="{% url 'editar_perfume' perfume.id %}"
+                        class="flex-1 text-center py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-semibold hover:bg-stone-50 transition">
+                        Editar
+                    </a>
+                    <a href="{% url 'eliminar_perfume' perfume.id %}"
+                        class="flex-1 text-center py-2.5 rounded-xl bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100 transition">
+                        Eliminar
+                    </a>
+    </div>
+{% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function cambiarImagen(url) {
+        document.getElementById('imagen-principal').src = url;
+    }
+</script>
+{% endblock %}

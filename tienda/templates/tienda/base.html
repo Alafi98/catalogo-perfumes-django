@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Catálogo de Perfumes{% endblock %}</title>
+    <!-- Tailwind CSS por CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
+
+    <!-- Barra de navegación -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{% url 'catalogo' %}" class="text-xl font-bold tracking-tight text-stone-900">
+                OASIS <span class="font-light text-stone-500">Parfum</span>
+            </a>
+
+            <nav class="flex items-center gap-4 text-sm font-medium">
+                <a href="{% url 'catalogo' %}" class="text-stone-600 hover:text-stone-900 transition">Catálogo</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'crear_perfume' %}" class="text-stone-600 hover:text-stone-900 transition">+ Perfume</a>
+                    <a href="{% url 'crear_marca' %}" class="text-stone-600 hover:text-stone-900 transition">+ Marca</a>
+
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="text-red-600 hover:text-red-800 transition cursor-pointer">
+                            Salir
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-stone-500 hover:text-stone-900 transition">Ingresar</a>
+            {% endif %}
+
+            <a href="{% url 'ver_carrito' %}"
+                class="bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-stone-700 transition inline-flex items-center gap-2">
+                <span>Carrito</span>
+                {% if carrito_total_items > 0 %}
+                    <span class="bg-white text-stone-900 text-xs font-bold px-2 py-0.5 rounded-full">
+                        {{ carrito_total_items }}
+                    </span>
+                {% endif %}
+            </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Mensajes de alerta -->
+    {% if messages %}
+        <div class="max-w-6xl mx-auto px-4 mt-4 w-full space-y-2">
+            {% for message in messages %}
+                <div class="p-3 rounded-lg text-sm font-medium border
+                    {% if message.tags == 'error' %}
+                        bg-red-50 text-red-700 border-red-200
+                    {% else %}
+                        bg-emerald-50 text-emerald-700 border-emerald-200
+                    {% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Contenido principal -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-stone-200 py-6 text-center text-xs text-stone-500">
+        &copy; {% now "Y" %} Catálogo de Perfumes. Todos los derechos reservados.
+    </footer>
+
+</body>
+</html>
